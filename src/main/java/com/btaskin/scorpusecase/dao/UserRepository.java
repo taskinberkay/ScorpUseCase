@@ -8,6 +8,4 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-    @Query(value = "SELECT EXISTS(SELECT 1 FROM 'LIKE' WHERE USER_ID = :userId AND POST_ID = :postId)", nativeQuery = true)
-    public Boolean checkFollow(Long userId, Long postId);
 }
