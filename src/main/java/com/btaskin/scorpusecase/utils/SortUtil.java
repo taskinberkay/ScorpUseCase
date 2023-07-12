@@ -2,71 +2,53 @@ package com.btaskin.scorpusecase.utils;
 
 import com.btaskin.scorpusecase.dto.PostQ3Dto;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public abstract class SortUtil {
-
     public static List<PostQ3Dto> mergePosts(List<List<PostQ3Dto>> listOfPostLists) {
+        Set<Long> seenPostIds = new HashSet<>();    // Keep track of duplicate posts.
         List<PostQ3Dto> mergedList = new ArrayList<>();
-        for (List<PostQ3Dto> postList : listOfPostLists) {
-            mergedList.addAll(postList);
-        }
-        return SortUtil.mergeSort(mergedList, 0, mergedList.size() - 1);
-    }
 
-    public static List<PostQ3Dto> mergeSort(List<PostQ3Dto> posts, int l, int r) {
-        if (l < r) {
-            int middle = l + (r - l) / 2;
+        List<Iterator<PostQ3Dto>> iterators = listOfPostLists.stream()
+                .map(List::iterator)
+                .collect(Collectors.toList());
 
-            mergeSort(posts, l, middle);
-            mergeSort(posts, middle + 1, r);
+        List<PostQ3Dto> currentPosts = new ArrayList<>(Collections.nCopies(listOfPostLists.size(), null));
 
-            merge(posts, l, middle, r);
-        }
-
-        return posts;
-    }
-
-    private static void merge(List<PostQ3Dto> posts, int l, int m, int r) {
-        int n1 = m - l + 1;
-        int n2 = r - m;
-
-        List<PostQ3Dto> leftPosts = new ArrayList<>();
-        List<PostQ3Dto> rightPosts = new ArrayList<>();
-
-        for (int i = 0; i < n1; ++i) {
-            leftPosts.add(posts.get(l + i));
-        }
-
-        for (int j = 0; j < n2; ++j) {
-            rightPosts.add(posts.get(m + 1 + j));
-        }
-
-        int i = 0, j = 0;
-
-        int k = l;
-        while (i < n1 && j < n2) {
-            if (leftPosts.get(i).getCreatedAt().compareTo(rightPosts.get(j).getCreatedAt()) <= 0) {
-                posts.set(k, leftPosts.get(i));
-                i++;
-            } else {
-                posts.set(k, rightPosts.get(j));
-                j++;
+        for (int i = 0; i < listOfPostLists.size(); i++) {
+            if (iterators.get(i).hasNext()) {
+                currentPosts.set(i, iterators.get(i).next());
             }
-            k++;
         }
 
-        while (i < n1) {
-            posts.set(k, leftPosts.get(i));
-            i++;
-            k++;
+        while (true) {
+            int maxIndex = -1;
+            for (int i = 0; i < listOfPostLists.size(); i++) {
+                if (currentPosts.get(i) != null &&
+                        (maxIndex == -1 ||
+                                currentPosts.get(i).getCreatedAt().compareTo(currentPosts.get(maxIndex).getCreatedAt()) > 0 ||
+                                (currentPosts.get(i).getCreatedAt().compareTo(currentPosts.get(maxIndex).getCreatedAt()) == 0 &&
+                                        currentPosts.get(i).getId().compareTo(currentPosts.get(maxIndex).getId()) > 0))) {
+                    maxIndex = i;
+                }
+            }
+
+            if (maxIndex == -1) {
+                break;
+            }
+
+            if (seenPostIds.add(currentPosts.get(maxIndex).getId())) {  // Add the post id to seenPostIds list and add to result list if successful.
+                mergedList.add(currentPosts.get(maxIndex));
+            }
+
+            if (iterators.get(maxIndex).hasNext()) {
+                currentPosts.set(maxIndex, iterators.get(maxIndex).next());
+            } else {
+                currentPosts.set(maxIndex, null);
+            }
         }
 
-        while (j < n2) {
-            posts.set(k, rightPosts.get(j));
-            j++;
-            k++;
-        }
+        return mergedList;
     }
 }
