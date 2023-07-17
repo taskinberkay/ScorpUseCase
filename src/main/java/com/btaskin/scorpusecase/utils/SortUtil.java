@@ -10,15 +10,15 @@ public abstract class SortUtil {
         Set<Long> seenPostIds = new HashSet<>();    // Keep track of duplicate posts.
         List<PostQ3Dto> mergedList = new ArrayList<>();
 
-        List<Iterator<PostQ3Dto>> iterators = listOfPostLists.stream()
-                .map(List::iterator)
+        List<ListIterator<PostQ3Dto>> iterators = listOfPostLists.stream()
+                .map(list -> list.listIterator(list.size()))
                 .collect(Collectors.toList());
 
         List<PostQ3Dto> currentPosts = new ArrayList<>(Collections.nCopies(listOfPostLists.size(), null));
 
         for (int i = 0; i < listOfPostLists.size(); i++) {
-            if (iterators.get(i).hasNext()) {
-                currentPosts.set(i, iterators.get(i).next());
+            if (iterators.get(i).hasPrevious()) {
+                currentPosts.set(i, iterators.get(i).previous());
             }
         }
 
@@ -27,9 +27,7 @@ public abstract class SortUtil {
             for (int i = 0; i < listOfPostLists.size(); i++) {
                 if (currentPosts.get(i) != null &&
                         (maxIndex == -1 ||
-                                currentPosts.get(i).getCreatedAt().compareTo(currentPosts.get(maxIndex).getCreatedAt()) > 0 ||
-                                (currentPosts.get(i).getCreatedAt().compareTo(currentPosts.get(maxIndex).getCreatedAt()) == 0 &&
-                                        currentPosts.get(i).getId().compareTo(currentPosts.get(maxIndex).getId()) > 0))) {
+                                currentPosts.get(i).getCreatedAt().compareTo(currentPosts.get(maxIndex).getCreatedAt()) > 0)) {
                     maxIndex = i;
                 }
             }
@@ -42,8 +40,8 @@ public abstract class SortUtil {
                 mergedList.add(currentPosts.get(maxIndex));
             }
 
-            if (iterators.get(maxIndex).hasNext()) {
-                currentPosts.set(maxIndex, iterators.get(maxIndex).next());
+            if (iterators.get(maxIndex).hasPrevious()) {
+                currentPosts.set(maxIndex, iterators.get(maxIndex).previous());
             } else {
                 currentPosts.set(maxIndex, null);
             }
@@ -51,4 +49,5 @@ public abstract class SortUtil {
 
         return mergedList;
     }
+
 }

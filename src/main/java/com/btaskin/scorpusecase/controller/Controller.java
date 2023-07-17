@@ -26,8 +26,8 @@ public class Controller {
         return postService.getPosts(userId, postIds);
     }
 
-    @PostMapping(path = "/q2")
-    public List<PostQ3Dto> q2Test(@RequestBody List<List<PostQ3Dto>> listOfPosts) {
+    @PostMapping(path = "/q3")
+    public List<PostQ3Dto> q3Test(@RequestBody List<List<PostQ3Dto>> listOfPosts) {
         return mergePosts(listOfPosts);
     }
 
